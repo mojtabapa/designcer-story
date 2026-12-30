@@ -1,5 +1,5 @@
-// ╪º╪│┌⌐╪▒█î┘╛╪¬ GitHub Actions: ╪º╪│╪¬┘ê╪▒█î ╪▒╪º ╪º╪▓ █î┌⌐ ╪│╪▒┘ê╪▒ ╪«╪º╪▒╪¼ ╪º╪▓ ╪º█î╪▒╪º┘å ╪¿┘ç ╪º█î┘å╪│╪¬╪º┌»╪▒╪º┘à ┘à█îΓÇî┘ü╪▒╪│╪¬╪».
-// ╪º█î┘å ┘ü╪º█î┘ä ╪▒┘ê█î GitHub Actions ╪º╪¼╪▒╪º ┘à█îΓÇî╪┤┘ê╪» (┘å┘ç ╪▒┘ê█î ╪│╪▒┘ê╪▒ ╪º█î╪▒╪º┘å).
+// اسکریپت GitHub Actions: استوری را از یک سرور خارج از ایران به اینستاگرام می‌فرستد.
+// این فایل روی GitHub Actions اجرا می‌شود (نه روی سرور ایران).
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { IgFlare, FileSessionStore } from 'igflare';
@@ -118,10 +118,17 @@ async function main() {
   const payload = decryptPayload(job.payload, KEY);
   console.log('processing job', payload.jobId, payload.username);
 
-  // 2. Fetch image
-  const imgRes = await fetch(payload.image.startsWith('http') ? payload.image : `${SITE_URL}${payload.image}`);
-  if (!imgRes.ok) throw new Error('image fetch failed: ' + imgRes.status);
-  const imageBuffer = Buffer.from(await imgRes.arrayBuffer());
+  // 2. Image bytes: the site puts the ready story JPEG into the job (base64).
+  // A URL or a path under the site is also accepted.
+  let imageBuffer;
+  if (/^https?:\/\//i.test(payload.image) || payload.image.startsWith('/')) {
+    const imgRes = await fetch(/^https?:\/\//i.test(payload.image) ? payload.image : `${SITE_URL}${payload.image}`);
+    if (!imgRes.ok) throw new Error('image fetch failed: ' + imgRes.status);
+    imageBuffer = Buffer.from(await imgRes.arrayBuffer());
+  } else {
+    imageBuffer = Buffer.from(String(payload.image || ''), 'base64');
+  }
+  if (!imageBuffer || imageBuffer.length < 1000) throw new Error('job image is empty');
 
   // 3. Login & post
   const sessionFile = `./ig-session-${payload.designerId}.json`;
