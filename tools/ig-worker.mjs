@@ -132,6 +132,10 @@ async function main() {
 
   // 3. Login & post
   const sessionFile = `./ig-session-${payload.designerId}.json`;
+  // اگر سایت نشست قبلی اینستاگرام را فرستاده، همان استفاده می‌شود
+  if (payload.session && typeof payload.session === 'object') {
+    try { fs.writeFileSync(sessionFile, JSON.stringify(payload.session)); } catch (e) { console.warn('seed session failed:', e && e.message); }
+  }
   const store = new FileSessionStore(sessionFile);
   const ig = await IgFlare.fromStore(store, { retry: { maxRetries: 2, baseDelayMs: 500, maxDelayMs: 2000 } });
   if (ig.session.auth.userId === undefined) {
@@ -176,10 +180,14 @@ async function main() {
   }
 
   // 4. Report result
+  let sessionOut = null;
+  try {
+    if (ig.session && ig.session.auth && ig.session.auth.userId !== undefined) sessionOut = ig.session;
+  } catch {}
   const reportRes = await fetch(`${SITE_URL}/api/ig/result`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ key: KEY, jobId: payload.jobId, ok, error })
+    body: JSON.stringify({ key: KEY, jobId: payload.jobId, ok, error, session: sessionOut })
   });
   const reportData = await reportRes.json().catch(() => ({}));
   console.log('report:', reportData);
