@@ -1,0 +1,20 @@
+name: Instagram Story
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: node tools/ig-worker.mjs
+        env:
+          SITE_URL: https://designcer.ir
+          IG_WORKER_KEY: ${{ secrets.IG_WORKER_KEY }}
