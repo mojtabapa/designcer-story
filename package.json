@@ -1,0 +1,26 @@
+{
+  "name": "designcer-ig-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "╪º╪▒╪│╪º┘ä ╪▒┘ê╪▓╪º┘å┘ç ╪º╪│╪¬┘ê╪▒█î ╪º█î┘å╪│╪¬╪º┌»╪▒╪º┘à ╪º╪▓ GitHub Actions ╪¿╪▒╪º█î designcer.ir",
+  "scripts": {
+    "post": "node tools/ig-worker.mjs"
+  },
+  "dependencies": {
+    "igflare": "^0.1.0"
+  }
+}
+{
+  "name": "designcer-ig-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "╪º╪▒╪│╪º┘ä ╪▒┘ê╪▓╪º┘å┘ç ╪º╪│╪¬┘ê╪▒█î ╪º█î┘å╪│╪¬╪º┌»╪▒╪º┘à ╪º╪▓ GitHub Actions ╪¿╪▒╪º█î designcer.ir",
+  "scripts": {
+    "post": "node tools/ig-worker.mjs"
+  },
+  "dependencies": {
+    "igflare": "^0.1.0"
+  }
+}
